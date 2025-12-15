@@ -108,7 +108,7 @@ class Game {
         if (this.board.currentColor === this.playerColor) {
             turnText = "Your Turn";
         } else {
-            turnText = "AI thinking...";
+            turnText = "AI Thinking...";
         }
         this.elTurnText.textContent = turnText;
         this.elAiStatus.classList.toggle('hidden', this.board.currentColor === this.playerColor);

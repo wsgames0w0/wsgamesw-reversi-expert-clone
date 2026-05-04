@@ -1,3 +1,5 @@
+const SIMULATION_NUM = 10;
+
 class AI {
     constructor() {
         this.timeout = false;
@@ -10,7 +12,8 @@ class AI {
         if (difficulty === 'easy') {
             return this.getRandomMove(board, color);
         } else if (difficulty === 'normal') {
-            return this.getGreedyMove(board, color);
+            // return this.getGreedyMove(board, color);
+            return this.getMonteCarloMove(board, color);
         } else {
             return this.getHardMove(board, color);
         }
@@ -20,6 +23,60 @@ class AI {
         const moves = board.getValidMoves(color);
         if (moves.length === 0) return null;
         return moves[Math.floor(Math.random() * moves.length)];
+    }
+
+    getMonteCarloMove(board, color) {
+        const moves = board.getValidMoves(color);
+        if (moves.length === 0) return null;
+        if (moves.length === 1) return moves[0];
+
+        let bestScore = -Infinity;
+        let bestMove = moves[0];
+
+        for (let move of moves) {
+            const nextBoard = board.clone();
+            nextBoard.makeMove(move.x, move.y);
+
+            let score = 0;
+
+            for (let j = 0; j < SIMULATION_NUM; j++) {
+                score += -this.playout(nextBoard);
+            }
+
+            if (score > bestScore) {
+                bestScore = score;
+                bestMove = move;
+            }
+        }
+
+        return bestMove;
+    }
+
+    playout(board) {
+        if (board.isGameOver()) {
+            let black = board.count(BLACK);
+            let white = board.count(WHITE);
+
+            if (black > white) return 1;
+            else if (white > black) return -1;
+            else return 0;
+        }
+
+        const moves = board.getValidMoves(board.currentColor);
+        const nextBoard = board.clone();
+
+        if (moves.length === 0) {
+            nextBoard.currentColor = -nextBoard.currentColor;
+            nextBoard.turns++;
+
+            return -this.playout(nextBoard);
+        }
+        else {
+            let move = moves[Math.floor(Math.random() * moves.length)]
+            nextBoard.makeMove(move.x, move.y);
+
+            return -this.playout(nextBoard);
+        }
     }
 
     getGreedyMove(board, color) {

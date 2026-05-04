@@ -1,6 +1,5 @@
 const game = new Game();
 
-// UI State
 let selectedColor = 'black';
 let selectedDifficulty = 'normal';
 

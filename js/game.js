@@ -2,12 +2,11 @@ class Game {
     constructor() {
         this.board = new Board();
         this.ai = new AI();
-        this.playerColor = BLACK; // Color of the Human
+        this.playerColor = BLACK;
         this.aiDifficulty = 'normal';
         this.gameActive = false;
-        this.lastMove = null; // Track value: {x, y}
+        this.lastMove = null;
 
-        // Cache DOM elements
         this.elBoard = document.getElementById('board');
         this.elApp = document.getElementById('app');
         this.elTurnText = document.getElementById('turn-text');
@@ -29,7 +28,7 @@ class Game {
         this.aiDifficulty = difficulty;
         this.board.init();
         this.gameActive = true;
-        this.lastMove = null; // Reset
+        this.lastMove = null;
 
         this.elOverlay.classList.add('hidden');
         this.updateUI();
@@ -39,6 +38,7 @@ class Game {
 
     renderBoard() {
         this.elBoard.innerHTML = '';
+
         for (let y = 0; y < BOARD_SIZE; y++) {
             for (let x = 0; x < BOARD_SIZE; x++) {
                 const cell = document.createElement('div');
@@ -52,64 +52,67 @@ class Game {
     }
 
     updateUI() {
-        // Update Discs
         for (let y = 0; y < BOARD_SIZE; y++) {
             for (let x = 0; x < BOARD_SIZE; x++) {
                 const cell = this.elBoard.children[y * 8 + x];
                 const val = this.board.get(x, y);
 
-                // Clear existing content if state changed (simplified naive re-render or diff?)
-                // Optimized: check if disc exists/color matches
                 let disc = cell.querySelector('.disc');
+
                 if (val !== EMPTY) {
                     const colorClass = val === BLACK ? 'black' : 'white';
+
                     if (!disc) {
                         disc = document.createElement('div');
                         disc.className = `disc ${colorClass} new`;
                         cell.appendChild(disc);
-                    } else {
-                        // Update color if flipped
+                    }
+                    else {
                         if (!disc.classList.contains(colorClass)) {
-                            disc.className = `disc ${colorClass}`; // Flip animation handled by transition
+                            disc.className = `disc ${colorClass}`;
                         }
                     }
-                } else {
-                    if (disc) cell.removeChild(disc);
+                }
+                else {
+                    if (disc) {
+                        cell.removeChild(disc);
+                    }
                 }
 
-                // Show valid moves for Human
                 cell.classList.remove('valid-move');
+
                 if (this.gameActive && this.board.currentColor === this.playerColor) {
                     if (this.board.isValidMove(x, y, this.playerColor)) {
                         cell.classList.add('valid-move');
                     }
                 }
 
-                // Highlight last move
                 cell.classList.remove('last-move');
+
                 if (this.lastMove && this.lastMove.x === x && this.lastMove.y === y) {
                     cell.classList.add('last-move');
                 }
             }
         }
 
-        // Update Scores
         const blackScore = this.board.count(BLACK);
         const whiteScore = this.board.count(WHITE);
         this.elScoreBlack.textContent = blackScore;
         this.elScoreWhite.textContent = whiteScore;
 
-        // Update Turn Indicator
         const isBlackTurn = this.board.currentColor === BLACK;
         document.querySelector('.score-card.black').classList.toggle('active', isBlackTurn);
         document.querySelector('.score-card.white').classList.toggle('active', !isBlackTurn);
 
         let turnText = "";
+
         if (this.board.currentColor === this.playerColor) {
             turnText = "Your Turn";
-        } else {
+        }
+        else {
             turnText = "AI Thinking...";
         }
+
         this.elTurnText.textContent = turnText;
         this.elAiStatus.classList.toggle('hidden', this.board.currentColor === this.playerColor);
     }
@@ -123,26 +126,23 @@ class Game {
         }
 
         const validMoves = this.board.getValidMoves(this.board.currentColor);
+
         if (validMoves.length === 0) {
-            // Pass
             const colorName = this.board.currentColor === BLACK ? "Black" : "White";
             this.elTurnText.textContent = `${colorName} Passes!`;
 
-            // Wait allowing user to see the message
             await new Promise(r => setTimeout(r, 1500));
 
             this.board.currentColor = -this.board.currentColor;
             this.board.turns++;
             this.processTurn();
+
             return;
         }
 
         if (this.board.currentColor !== this.playerColor) {
-            // AI Turn
-            // Small delay for UX
             await new Promise(r => setTimeout(r, 500));
 
-            // Allow UI to paint "Thinking..."
             setTimeout(() => {
                 const t0 = performance.now();
                 const move = this.ai.getBestMove(this.board, this.board.currentColor, this.aiDifficulty);
@@ -151,12 +151,10 @@ class Game {
 
                 if (move) {
                     this.board.makeMove(move.x, move.y);
-                    this.lastMove = { x: move.x, y: move.y }; // Record AI move
+                    this.lastMove = {x: move.x, y: move.y};
                     this.processTurn();
-                } else {
-                    // Should be caught by validMoves.length === 0 check above, but safeguard
-                    // If AI returns null but valid moves exist (error?), just pass?
-                    // Or logic error.
+                }
+                else {
                     this.board.currentColor = -this.board.currentColor;
                     this.processTurn();
                 }
@@ -165,14 +163,17 @@ class Game {
     }
 
     handleCellClick(x, y) {
-        if (!this.gameActive) return;
-        if (this.board.currentColor !== this.playerColor) return;
+        if (!this.gameActive) {
+            return;
+        }
+
+        if (this.board.currentColor !== this.playerColor) {
+            return;
+        }
 
         if (this.board.makeMove(x, y)) {
-            this.lastMove = { x: x, y: y }; // Record User move
+            this.lastMove = {x: x, y: y};
             this.processTurn();
-        } else {
-            // Invalid move feedback?
         }
     }
 
@@ -182,18 +183,32 @@ class Game {
         const white = this.board.count(WHITE);
 
         let title = "DRAW";
-        if (black > white) title = "BLACK WINS!";
-        if (white > black) title = "WHITE WINS!";
+
+        if (black > white) {
+            title = "BLACK WINS!";
+        }
+
+        if (white > black) {
+            title = "WHITE WINS!";
+        }
 
         let msg = `Black: ${black} - White: ${white}`;
 
-        // Personalize
         if (black > white) {
-            if (this.playerColor === BLACK) title = "YOU WIN!";
-            else title = "YOU LOSE";
-        } else if (white > black) {
-            if (this.playerColor === WHITE) title = "YOU WIN!";
-            else title = "YOU LOSE";
+            if (this.playerColor === BLACK) {
+                title = "YOU WIN!";
+            }
+            else {
+                title = "YOU LOSE";
+            }
+        }
+        else if (white > black) {
+            if (this.playerColor === WHITE) {
+                title = "YOU WIN!";
+            }
+            else {
+                title = "YOU LOSE";
+            }
         }
 
         this.elResultTitle.textContent = title;

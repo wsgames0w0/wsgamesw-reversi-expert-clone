@@ -2,16 +2,15 @@
     --bg-color: #121214;
     --surface-color: #1c1c1f;
     --primary-color: #646cff;
-    /* Example primary */
+
     --accent-color: #00ff88;
     --text-color: #ffffff;
     --text-muted: #a1a1aa;
 
     --board-bg: #2e7d32;
-    /* Classic Green */
+
     --board-border: #1b5e20;
     --cell-border: #1b5e20;
-    /* Darker green lines */
 
     --disc-black: #111;
     --disc-white: #f0f0f0;
@@ -41,7 +40,6 @@ body {
     width: 100%;
     height: 100%;
     max-width: 600px;
-    /* Mobile first constrained width */
     position: relative;
     display: flex;
     flex-direction: column;
@@ -249,9 +247,6 @@ body {
 .cell {
     position: relative;
     background-color: transparent;
-    /* Assuming gap handles lines, or use borders */
-    /* Wait, standard othello board usually has green cells and black lines. 
-       Let's allow background to show through gaps, or give cells borders. */
     box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
     cursor: pointer;
     display: flex;
@@ -312,7 +307,6 @@ body {
     opacity: 1;
     transition: opacity 0.3s;
     border-radius: 4px;
-    /* match board */
     z-index: 5;
 }
 
